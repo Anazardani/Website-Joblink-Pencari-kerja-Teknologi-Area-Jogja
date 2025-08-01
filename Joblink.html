@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobLink - Temukan Pekerjaan Impian Anda</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8fafc;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+        }
+        
+        .job-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .company-card:hover {
+            transform: scale(1.03);
+        }
+        
+        .nav-link:hover {
+            color: #3b82f6;
+        }
+        
+        .search-btn:hover {
+            background-color: #2563eb;
+        }
+        
+        .apply-btn:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            transition: opacity 0.3s ease;
+        }
+        
+        .modal-content {
+            transition: all 0.3s ease;
+            transform: translateY(-20px);
+        }
+        
+        .modal-enter .modal-overlay {
+            opacity: 0;
+        }
+        
+        .modal-enter .modal-content {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        
+        .modal-enter-active .modal-overlay {
+            opacity: 1;
+        }
+        
+        .modal-enter-active .modal-content {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        @media (max-width: 768px) {
+            .navbar-items {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 1rem;
+            }
+            
+            .search-container {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .search-input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c5bb3e3c-4ad4-4223-93e2-858ce1fba6e4.png" alt="JobLink logo with blue gradient background" class="h-8 w-8 rounded-full">
+                        <span class="ml-2 text-xl font-bold text-gray-800">JobLink</span>
+                    </div>
+                    <div class="hidden md:block ml-10">
+                        <div class="flex space-x-4">
+                            <a href="#" class="nav-link text-gray-700 hover:text-blue-500 px-3 py-2 rounded-md text-sm font-medium">Beranda</a>
+                            <a href="#jobs" class="nav-link text-gray-700 hover:text-blue-500 px-3 py-2 rounded-md text-sm font-medium">Lowongan</a>
+                            <a href="#companies" class="nav-link text-gray-700 hover:text-blue-500 px-3 py-2 rounded-md text-sm font-medium">Perusahaan</a>
+                            <a href="#resources" class="nav-link text-gray-700 hover:text-blue-500 px-3 py-2 rounded-md text-sm font-medium">Sumber Daya</a>
+                            <a href="#" class="flex items-center nav-link text-gray-700 hover:text-blue-500 px-3 py-2 rounded-md text-sm font-medium">
+                                <span class="relative">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                                    </svg>
+                                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">3</span>
+                                </span>
+                                <span class="ml-1">Disimpan</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="hidden md:block">
+                    <div class="flex items-center">
+                        <!-- Login/Register Buttons (Initially visible) -->
+                        <div id="auth-buttons" class="flex space-x-4">
+                            <button id="login-button" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-300">Masuk</button>
+                            <button id="register-button" class="border border-blue-500 text-blue-500 hover:bg-blue-50 px-4 py-2 rounded-md text-sm font-medium transition duration-300">Daftar</button>
+                        </div>
+
+                        <!-- User dropdown (Initially hidden) -->
+                        <div id="user-profile-section" class="relative ml-3 hidden">
+                            <div class="flex items-center space-x-2 cursor-pointer">
+                                <img id="user-avatar" src="Dani.jpg" alt="User profile" class="h-8 w-8 rounded-full">
+                                <span class="text-gray-700">Profile</span>
+                            </div>
+                            <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10">
+                                <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Dashboard</a>
+                                <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Profile</a>
+                                <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Settings</a>
+                                <div class="border-t border-gray-200"></div>
+                                <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100" id="logout-button-desktop">Sign out</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="-mr-2 flex md:hidden">
+                    <button type="button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none" aria-controls="mobile-menu" aria-expanded="false" id="mobile-menu-button">
+                        <span class="sr-only">Open main menu</span>
+                        <svg class="block h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div class="md:hidden hidden" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-500 hover:bg-gray-50">Beranda</a>
+                <a href="#jobs" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-500 hover:bg-gray-50">Lowongan</a>
+                <a href="#companies" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-500 hover:bg-gray-50">Perusahaan</a>
+                <a href="#resources" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-500 hover:bg-gray-50">Sumber Daya</a>
+                <div class="mt-4 pt-4 border-t border-gray-200">
+                    <button class="w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium mb-2 transition duration-300" id="login-button-mobile">Masuk</button>
+                    <button class="w-full border border-blue-500 text-blue-500 hover:bg-blue-50 px-4 py-2 rounded-md text-sm font-medium transition duration-300" id="register-button-mobile">Daftar</button>
+                    <button class="w-full border border-blue-500 text-blue-500 hover:bg-blue-50 px-4 py-2 rounded-md text-sm font-medium transition duration-300 hidden" id="logout-button-mobile">Sign out</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="gradient-bg text-white">
+        <div class="max-w-7xl mx-auto py-16 px-4 sm:py-24 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+                    Temukan Pekerjaan Impian Anda
+                </h1>
+                <p class="mt-6 max-w-lg mx-auto text-xl text-blue-100">
+                    Jelajahi ribuan lowongan dari perusahaan terbaik dan bangun karir Anda.
+                </p>
+                <div class="mt-10">
+                    <div class="max-w-md mx-auto bg-white rounded-lg shadow-lg overflow-hidden md:max-w-4xl">
+                        <div class="p-4">
+                            <div class="search-container flex flex-col md:flex-row gap-4">
+                                <input type="text" placeholder="Posisi, kata kunci, perusahaan" class="search-input flex-grow px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-300 focus:border-transparent text-gray-800">
+                                <select class="px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-800">
+                                    <option value="">Semua Kategori</option>
+                                    <option value="IT">Teknologi Informasi</option>
+                                    <option value="Finance">Keuangan</option>
+                                    <option value="Marketing">Pemasaran</option>
+                                    <option value="HRD">SDM</option>
+                                </select>
+                                <input type="text" placeholder="Lokasi" class="px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-800">
+                                <button class="search-btn bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-md font-medium transition duration-300">Cari</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Jobs Section -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12" id="jobs">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-2xl font-bold text-gray-800">Lowongan Terbaru</h2>
+            <a href="#" class="text-blue-500 hover:text-blue-600 font-medium">Lihat Semua</a>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Job Card 1 -->
+            <div class="job-card bg-white rounded-lg shadow-md overflow-hidden transition duration-300">
+                <div class="p-6">
+                    <div class="flex items-center mb-4">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/5cfa03ee-eb0c-4419-a8bc-041015ef054f.png" alt="TechCorp company logo with blue and white design" class="h-12 w-12 rounded-full object-cover">
+                        <div class="ml-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Frontend Developer</h3>
+                            <p class="text-gray-600">TechCorp • Jakarta</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 mb-4">Kami mencari Frontend Developer berpengalaman untuk membangun antarmuka pengguna menggunakan teknologi modern seperti React.js, Vue.js, dan TypeScript. Bergabunglah dengan tim pengembangan produk kami yang dinamis!</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-blue-500 font-medium">Rp12-18jt/bulan</span>
+                        <button class="apply-btn bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-300">Lamar</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Job Card 2 -->
+            <div class="job-card bg-white rounded-lg shadow-md overflow-hidden transition duration-300">
+                <div class="p-6">
+                    <div class="flex items-center mb-4">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/e5d49104-765b-44fd-be6e-eae56265cda9.png" alt="Finova company logo with green and white design" class="h-12 w-12 rounded-full object-cover">
+                        <div class="ml-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Product Manager</h3>
+                            <p class="text-gray-600">Finova • Bandung</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 mb-4">Pemimpin produk utama untuk produk fintech revolusioner kami. Anda akan bertanggung jawab atas roadmap produk, bekerja dengan tim lintas fungsi, dan memastikan pengiriman fitur berkualitas tinggi.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-blue-500 font-medium">Rp15-25jt/bulan</span>
+                        <button class="apply-btn bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-300">Lamar</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Job Card 3 -->
+            <div class="job-card bg-white rounded-lg shadow-md overflow-hidden transition duration-300">
+                <div class="p-6">
+                    <div class="flex items-center mb-4">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/aa8859f0-098a-4344-bcc3-af82b62a5448.png" alt="HealthPlus company logo with red and white design" class="h-12 w-12 rounded-full object-cover">
+                        <div class="ml-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Data Scientist</h3>
+                            <p class="text-gray-600">HealthPlus • Surabaya</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 mb-4">Bergabunglah dengan tim data Science kami untuk menciptakan model prediktif berbasis AI yang akan mentransformasi layanan kesehatan digital di Indonesia.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-blue-500 font-medium">Rp14-20jt/bulan</span>
+                        <button class="apply-btn bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-300">Lamar</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Job Card 4 -->
+            <div class="job-card bg-white rounded-lg shadow-md overflow-hidden transition duration-300">
+                <div class="p-6">
+                    <div class="flex items-center mb-4">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/bdeeb64c-4fe8-465e-8342-b519cce8bf22.png" alt="EduTech company logo with orange and white design" class="h-12 w-12 rounded-full object-cover">
+                        <div class="ml-4">
+                            <h3 class="text-lg font-semibold text-gray-800">UX Designer</h3>
+                            <p class="text-gray-600">EduTech • Yogyakarta</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 mb-4">Desainer UX untuk menciptakan pengalaman belajar digital yang menarik.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-blue-500 font-medium">Rp10-15jt/bulan</span>
+                        <button class="apply-btn bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-300">Lamar</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Job Card 5 -->
+            <div class="job-card bg-white rounded-lg shadow-md overflow-hidden transition duration-300">
+                <div class="p-6">
+                    <div class="flex items-center mb-4">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/52d50562-8aeb-428b-929a-25d98504f17f.png" alt="LogiTrans company logo with black and yellow design" class="h-12 w-12 rounded-full object-cover">
+                        <div class="ml-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Supply Chain Manager</h3>
+                            <p class="text-gray-600">LogiTrans • Medan</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 mb-4">Kelola rantai pasokan kami dengan tim logistik yang profesional.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-blue-500 font-medium">Rp18-25jt/bulan</span>
+                        <button class="apply-btn bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-300">Lamar</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Job Card 6 -->
+            <div class="job-card bg-white rounded-lg shadow-md overflow-hidden transition duration-300">
+                <div class="p-6">
+                    <div class="flex items-center mb-4">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/8eacd1e3-569a-4300-b24c-3eefed710263.png" alt="GreenEnergy company logo with green and blue design" class="h-12 w-12 rounded-full object-cover">
+                        <div class="ml-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Renewable Energy Engineer</h3>
+                            <p class="text-gray-600">GreenEnergy • Bali</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 mb-4">Berkontribusi pada proyek energi terbarukan di seluruh Indonesia.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-blue-500 font-medium">Rp15-22jt/bulan</span>
+                        <button class="apply-btn bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-300">Lamar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Companies Section -->
+    <div class="bg-gray-50 py-12" id="companies">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-bold text-gray-800">Perusahaan Teratas</h2>
+                <a href="#" class="text-blue-500 hover:text-blue-600 font-medium">Lihat Semua</a>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                <!-- Company 1 -->
+                <div class="company-card bg-white rounded-lg shadow-sm overflow-hidden transition duration-300 text-center p-4">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/8095b5ed-3e12-45af-b437-ea63b1e6a145.png" alt="TechGiant company logo with blue and white design" class="h-20 w-20 mx-auto rounded-full object-cover">
+                    <h3 class="mt-3 font-medium text-gray-800">TechGiant Indonesia</h3>
+                    <p class="text-sm text-gray-500 mt-1">Perusahaan SaaS No.1 di ASEAN</p>
+                    <div class="flex justify-center items-center mt-1">
+                        <span class="text-yellow-400">★ ★ ★ ★ ★</span>
+                        <span class="text-gray-500 text-xs ml-1">(128)</span>
+                    </div>
+                    <button class="view-company mt-3 text-blue-500 text-sm font-medium hover:text-blue-600" data-company="TechGiant">12 lowongan</button>
+                </div>
+                
+                <!-- Company 2 -->
+                <div class="company-card bg-white rounded-lg shadow-sm overflow-hidden transition duration-300 text-center p-4">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/020792e4-cbeb-4da3-ae2b-d1e51446f0cf.png" alt="Finova company logo with green and white design" class="h-20 w-20 mx-auto rounded-full object-cover">
+                    <h3 class="mt-3 font-medium text-gray-800">Finova</h3>
+                    <div class="flex justify-center items-center mt-1">
+                        <span class="text-yellow-400">★ ★ ★ ★ ☆</span>
+                        <span class="text-gray-500 text-xs ml-1">(96)</span>
+                    </div>
+                    <button class="mt-3 text-blue-500 text-sm font-medium hover:text-blue-600">8 lowongan</button>
+                </div>
+                
+                <!-- Company 3 -->
+                <div class="company-card bg-white rounded-lg shadow-sm overflow-hidden transition duration-300 text-center p-4">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/0d7f0c8a-a5ad-487b-8214-9e9b53de0229.png" alt="HealthPlus company logo with red and white design" class="h-20 w-20 mx-auto rounded-full object-cover">
+                    <h3 class="mt-3 font-medium text-gray-800">HealthPlus</h3>
+                    <div class="flex justify-center items-center mt-1">
+                        <span class="text-yellow-400">★ ★ ★ ★ ★</span>
+                        <span class="text-gray-500 text-xs ml-1">(145)</span>
+                    </div>
+                    <button class="mt-3 text-blue-500 text-sm font-medium hover:text-blue-600">15 lowongan</button>
+                </div>
+                
+                <!-- Company 4 -->
+                <div class="company-card bg-white rounded-lg shadow-sm overflow-hidden transition duration-300 text-center p-4">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/e350b4f5-fbcb-4d86-9372-73dc99ae588e.png" alt="EduTech company logo with orange and white design" class="h-20 w-20 mx-auto rounded-full object-cover">
+                    <h3 class="mt-3 font-medium text-gray-800">EduTech</h3>
+                    <div class="flex justify-center items-center mt-1">
+                        <span class="text-yellow-400">★ ★ ★ ★ ☆</span>
+                        <span class="text-gray-500 text-xs ml-1">(87)</span>
+                    </div>
+                    <button class="mt-3 text-blue-500 text-sm font-medium hover:text-blue-600">9 lowongan</button>
+                </div>
+                
+                <!-- Company 5 -->
+                <div class="company-card bg-white rounded-lg shadow-sm overflow-hidden transition duration-300 text-center p-4">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/20315afd-0f49-4aae-bb70-d059114b9e6f.png" alt="LogiTrans company logo with black and yellow design" class="h-20 w-20 mx-auto rounded-full object-cover">
+                    <h3 class="mt-3 font-medium text-gray-800">LogiTrans</h3>
+                    <div class="flex justify-center items-center mt-1">
+                        <span class="text-yellow-400">★ ★ ★ ★ ★</span>
+                        <span class="text-gray-500 text-xs ml-1">(112)</span>
+                    </div>
+                    <button class="mt-3 text-blue-500 text-sm font-medium hover:text-blue-600">11 lowongan</button>
+                </div>
+                
+                <!-- Company 6 -->
+                <div class="company-card bg-white rounded-lg shadow-sm overflow-hidden transition duration-300 text-center p-4">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c0fdb1d3-7aa5-4a15-8631-f3b68ae5d344.png" alt="GreenEnergy company logo with green and blue design" class="h-20 w-20 mx-auto rounded-full object-cover">
+                    <h3 class="mt-3 font-medium text-gray-800">GreenEnergy</h3>
+                    <div class="flex justify-center items-center mt-1">
+                        <span class="text-yellow-400">★ ★ ★ ★ ☆</span>
+                        <span class="text-gray-500 text-xs ml-1">(76)</span>
+                    </div>
+                    <button class="mt-3 text-blue-500 text-sm font-medium hover:text-blue-600">7 lowongan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Career Resources Section -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12" id="resources">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-2xl font-bold text-gray-800">Sumber Daya Karir</h2>
+            <a href="#" class="text-blue-500 hover:text-blue-600 font-medium">Lihat Semua</a>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Resource 1 -->
+            <div class="bg-white rounded-lg shadow-md overflow-hidden transition duration-300 hover:shadow-lg">
+                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/0d11f52d-2d35-4a99-bdf8-fdb6c3981edd.png" alt="Workshop on resume writing with people listening to speaker" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Panduan Lengkap Membuat CV Profesional</h3>
+                    <p class="text-gray-600 mb-4">Pelajari strategi membuat CV yang berdampak, format terbaik untuk berbagai industri, dan kesalahan umum yang harus dihindari.</p>
+                    <button class="text-blue-500 hover:text-blue-600 font-medium">Baca Selengkapnya →</button>
+                </div>
+            </div>
+            
+            <!-- Resource 2 -->
+            <div class="bg-white rounded-lg shadow-md overflow-hidden transition duration-300 hover:shadow-lg">
+                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/5a485595-5614-4745-9c5b-f84080051704.png" alt="Business meeting with people around table discussing" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Teknik Wawancara yang Sukses</h3>
+                    <p class="text-gray-600 mb-4">Persiapkan diri Anda untuk wawancara kerja dengan teknik-teknik yang telah terbukti efektif.</p>
+                    <button class="text-blue-500 hover:text-blue-600 font-medium">Baca Selengkapnya →</button>
+                </div>
+            </div>
+            
+            <!-- Resource 3 -->
+            <div class="bg-white rounded-lg shadow-md overflow-hidden transition duration-300 hover:shadow-lg">
+                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/253e31d9-4854-48f2-a78c-f77d9b5f6015.png" alt="Salary negotiation concept with documents and calculator" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Panduan Negosiasi Gaji</h3>
+                    <p class="text-gray-600 mb-4">Ketahui cara menegosiasikan paket kompensasi yang sesuai dengan nilai Anda.</p>
+                    <button class="text-blue-500 hover:text-blue-600 font-medium">Baca Selengkapnya →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Salary Comparison Section -->
+    <div class="bg-blue-50 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Bandingkan Gaji Berdasarkan Posisi</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">Temukan kisaran gaji untuk berbagai posisi di industri yang berbeda untuk membantu Anda dalam negosiasi.</p>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6 max-w-3xl mx-auto">
+                <div class="flex flex-col md:flex-row gap-4 mb-6">
+                    <select class="flex-grow px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-800">
+                        <option value="">Pilih Posisi</option>
+                        <option value="developer">Software Developer</option>
+                        <option value="manager">Product Manager</option>
+                        <option value="designer">UX Designer</option>
+                        <option value="analyst">Data Analyst</option>
+                    </select>
+                    <select class="flex-grow px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-800">
+                        <option value="">Pilih Lokasi</option>
+                        <option value="jakarta">Jakarta</option>
+                        <option value="bandung">Bandung</option>
+                        <option value="surabaya">Surabaya</option>
+                        <option value="yogyakarta">Yogyakarta</option>
+                    </select>
+                    <button class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-md font-medium transition duration-300">Bandingkan</button>
+                </div>
+                
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h4 class="font-medium text-gray-800 mb-3">Kisaran Gaji untuk Software Developer di Jakarta</h4>
+                    <div class="space-y-3">
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-gray-700">Junior (0-2 tahun)</span>
+                                <span class="text-sm font-medium text-blue-500">Rp8-12jt/bulan</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-blue-400 h-2 rounded-full" style="width: 60%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-gray-700">Mid-Level (3-5 tahun)</span>
+                                <span class="text-sm font-medium text-blue-500">Rp12-18jt/bulan</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-blue-500 h-2 rounded-full" style="width: 80%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-gray-700">Senior (5+ tahun)</span>
+                                <span class="text-sm font-medium text-blue-500">Rp18-30jt/bulan</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-blue-600 h-2 rounded-full" style="width: 50%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Testimonials Section -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="text-center mb-12">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Apa Kata Mereka Tentang JobLink</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">Dengarkan pengalaman nyata dari para pencari kerja yang telah menemukan pekerjaan impian mereka melalui JobLink.</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Testimonial 1 -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center mb-4">
+                    <img src="Dani.jpg" alt="Portrait of Andi Wijaya smiling in professional attire" class="h-12 w-12 rounded-full object-cover">
+                    <div class="ml-4">
+                        <h4 class="font-medium text-gray-800">Ana Zardani</h4>
+                        <p class="text-gray-500 text-sm">Frontend Developer di TechCorp</p>
+                    </div>
+                </div>
+                <p class="text-gray-700">"JobLink membantu saya menemukan pekerjaan yang sesuai dengan skill dan minat saya. Dalam 2 minggu setelah mendaftar, saya sudah mendapatkan 3 tawaran interview!"</p>
+                <div class="mt-4 flex">
+                    <span class="text-yellow-400">★ ★ ★ ★ ★</span>
+                </div>
+            </div>
+            
+            <!-- Testimonial 2 -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center mb-4">
+                    <img src="akil.jpg" alt="Portrait of Siti Rahayu in professional attire" class="h-12 w-12 rounded-full object-cover">
+                    <div class="ml-4">
+                        <h4 class="font-medium text-gray-800">Aqil</h4>
+                        <p class="text-gray-500 text-sm">Desain UI/UX di Finova</p>
+                    </div>
+                </div>
+                <p class="text-gray-700">"Saya sangat menghargai fitur perbandingan gaji di JobLink. Ini membantu saya dalam negosiasi gaji dan akhirnya mendapatkan paket kompensasi yang 30% lebih tinggi dari pekerjaan sebelumnya."</p>
+                <div class="mt-4 flex">
+                    <span class="text-yellow-400">★ ★ ★ ★ ★</span>
+                </div>
+            </div>
+            
+            <!-- Testimonial 3 -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center mb-4">
+                    <img src="gifa.png" alt="Portrait of Budi Santoso smiling in casual attire" class="h-12 w-12 rounded-full object-cover">
+                    <div class="ml-4">
+                        <h4 class="font-medium text-gray-800">Muhammad Haidar Ghiffari</h4>
+                        <p class="text-gray-500 text-sm">Data Scientist di HealthPlus</p>
+                    </div>
+                </div>
+                <p class="text-gray-700">"Artikel sumber daya karir di JobLink sangat membantu saya mempersiapkan wawancara. Saya berhasil menjawab semua pertanyaan teknis dengan baik berkat panduan mereka."</p>
+                <div class="mt-4 flex">
+                    <span class="text-yellow-400">★ ★ ★ ★ ☆</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="gradient-bg text-white py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-3xl font-bold mb-6">Siap Memulai Perjalanan Karir Anda?</h2>
+            <p class="text-xl text-blue-100 mb-8 max-w-3xl mx-auto">Daftar sekarang dan dapatkan akses ke ribuan lowongan dari perusahaan terbaik di Indonesia.</p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <button class="bg-white text-blue-600 hover:bg-gray-100 px-8 py-3 rounded-md font-medium transition duration-300" id="cta-register-button">Daftar Sekarang</button>
+                <button class="border border-white text-white hover:bg-blue-600 px-8 py-3 rounded-md font-medium transition duration-300">Pelajari Lebih Lanjut</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white pt-12 pb-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center mb-4">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c5bb3e3c-4ad4-4223-93e2-858ce1fba6e4.png" alt="JobLink logo with white text" class="h-8 w-8 rounded-full">
+                        <span class="ml-2 text-xl font-bold">JobLink</span>
+                    </div>
+                    <p class="text-gray-400">Platform pencarian kerja terdepan di Indonesia yang menghubungkan talenta terbaik dengan perusahaan-perusahaan berkualitas.</p>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Untuk Pencari Kerja</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">Cari Lowongan</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">Buat Profil</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">Sumber Daya Karir</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">Bandingkan Gaji</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Untuk Perusahaan</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">Pasang Lowongan</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">Cari Kandidat</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">Solusi Rekrutmen</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">Harga</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Hubungi Kami</h3>
+                    <ul class="space-y-2">
+                        <li class="text-gray-400">Email: hello@joblink.id</li>
+                        <li class="text-gray-400">Telepon: (021) 1234-5678</li>
+                        <li class="text-gray-400">Alamat: Jl. Gantiwarno No. 1, Klaten</li>
+                        <li class="flex space-x-4 mt-4">
+                            <a href="#"><img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/cfaf82fc-97eb-4f05-8bf1-e68170c201f5.png" alt="Facebook icon" class="h-6 w-6 rounded-full"></a>
+                            <a href="#"><img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/e096d2b3-3820-4ca7-addb-aa66dadc0aac.png" alt="Twitter icon" class="h-6 w-6 rounded-full"></a>
+                            <a href="#"><img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/e11e16eb-d238-42b9-9df2-ac1555f4f268.png" alt="LinkedIn icon" class="h-6 w-6 rounded-full"></a>
+                            <a href="#"><img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/dee237c4-7b66-4ef5-b5ef-0271dfefea2f.png" alt="Instagram icon" class="h-6 w-6 rounded-full"></a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-8 pt-6 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-400 text-sm">© 2025 JobLink. All rights reserved.</p>
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <a href="#" class="text-gray-400 hover:text-white text-sm transition duration-300">Kebijakan Privasi</a>
+                    <a href="#" class="text-gray-400 hover:text-white text-sm transition duration-300">Syarat & Ketentuan</a>
+                    <a href="#" class="text-gray-400 hover:text-white text-sm transition duration-300">Peta Situs</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Masuk ke Akun Anda</h3>
+                <button class="close-modal text-gray-500 hover:text-gray-700" data-modal="login-modal">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label for="login-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" id="login-email" name="email" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="login-password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="login-password" name="password" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-3 rounded-md font-medium transition duration-300">Masuk</button>
+                <p class="text-center text-sm text-gray-600">Belum punya akun? <button type="button" class="text-blue-500 hover:underline" id="switch-to-register">Daftar Sekarang</button></p>
+                <div id="login-message" class="hidden mt-4 p-3 rounded-md text-sm"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="register-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Daftar Akun Baru</h3>
+                <button class="close-modal text-gray-500 hover:text-gray-700" data-modal="register-modal">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form id="register-form" class="space-y-4">
+                <div>
+                    <label for="register-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" id="register-email" name="email" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="register-password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="register-password" name="password" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="register-confirm-password" class="block text-sm font-medium text-gray-700 mb-1">Konfirmasi Password</label>
+                    <input type="password" id="register-confirm-password" name="confirm_password" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-3 rounded-md font-medium transition duration-300">Daftar</button>
+                <p class="text-center text-sm text-gray-600">Sudah punya akun? <button type="button" class="text-blue-500 hover:underline" id="switch-to-login">Masuk</button></p>
+                <div id="register-message" class="hidden mt-4 p-3 rounded-md text-sm"></div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // State untuk melacak status login
+        let isLoggedIn = false;
+        // Validasi login 
+        const validLogin = {
+            email: 'user@example.com',
+            password: 'password123'
+        };
+
+        // Elemen UI
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const userAvatar = document.getElementById('user-avatar');
+        const userDropdown = document.getElementById('user-dropdown');
+        const authButtons = document.getElementById('auth-buttons');
+        const userProfileSection = document.getElementById('user-profile-section');
+
+        const loginButtonDesktop = document.getElementById('login-button');
+        const registerButtonDesktop = document.getElementById('register-button');
+        const loginButtonMobile = document.getElementById('login-button-mobile');
+        const registerButtonMobile = document.getElementById('register-button-mobile');
+        const logoutButtonDesktop = document.getElementById('logout-button-desktop');
+        const logoutButtonMobile = document.getElementById('logout-button-mobile');
+        const ctaRegisterButton = document.getElementById('cta-register-button');
+
+        const loginModal = document.getElementById('login-modal'); 
+        const registerModal = document.getElementById('register-modal');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const loginMessage = document.getElementById('login-message');
+        const registerMessage = document.getElementById('register-message');
+
+        // Simpan data pengguna sederhana
+        let users = [];
+        if(localStorage.getItem('users')) {
+            users = JSON.parse(localStorage.getItem('users'));
+        }
+
+        // Fungsi validasi email
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        // Fungsi untuk memperbarui tampilan navbar berdasarkan status login
+        function updateNavbarUI() {
+            if (isLoggedIn) {
+                authButtons.classList.add('hidden');
+                userProfileSection.classList.remove('hidden');
+                loginButtonMobile.classList.add('hidden');
+                registerButtonMobile.classList.add('hidden');
+                logoutButtonMobile.classList.remove('hidden');
+            } else {
+                authButtons.classList.remove('hidden');
+                userProfileSection.classList.add('hidden');
+                loginButtonMobile.classList.remove('hidden');
+                registerButtonMobile.classList.remove('hidden');
+                logoutButtonMobile.classList.add('hidden');
+            }
+        }
+
+        // Inisialisasi UI saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', updateNavbarUI);
+
+        // Toggle mobile menu
+        mobileMenuButton.addEventListener('click', function() {
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // User dropdown toggle
+        userAvatar.addEventListener('click', function() {
+            userDropdown.classList.toggle('hidden');
+        });
+
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('#user-avatar') && !event.target.closest('#user-dropdown')) {
+                userDropdown.classList.add('hidden');
+            }
+        });
+
+        // Fungsi untuk membuka modal
+        function openModal(modalElement) {
+            modalElement.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // Mencegah scrolling body
+        }
+
+        // Fungsi untuk menutup modal
+        function closeModal(modalElement) {
+            modalElement.classList.add('hidden');
+            document.body.style.overflow = ''; // Mengembalikan scrolling body
+            // Reset form messages
+            loginMessage.classList.add('hidden');
+            registerMessage.classList.add('hidden');
+            loginMessage.textContent = '';
+            registerMessage.textContent = '';
+            // Clear form fields
+            loginForm.reset();
+            registerForm.reset();
+        }
+
+        // Event Listeners untuk membuka modal
+        loginButtonDesktop.addEventListener('click', () => openModal(loginModal));
+        registerButtonDesktop.addEventListener('click', () => openModal(registerModal));
+        loginButtonMobile.addEventListener('click', () => {
+            closeModal(mobileMenu); // Tutup menu mobile dulu
+            openModal(loginModal);
+        });
+        registerButtonMobile.addEventListener('click', () => {
+            closeModal(mobileMenu); // Tutup menu mobile dulu
+            openModal(registerModal);
+        });
+        ctaRegisterButton.addEventListener('click', () => openModal(registerModal));
+
+        // Event Listeners untuk menutup modal
+        document.querySelectorAll('.close-modal').forEach(button => {
+            button.addEventListener('click', function() {
+                const modalId = this.dataset.modal;
+                closeModal(document.getElementById(modalId));
+            });
+        });
+
+        // Event Listeners untuk beralih antara modal login dan register
+        document.getElementById('switch-to-register').addEventListener('click', () => {
+            closeModal(loginModal);
+            openModal(registerModal);
+        });
+        document.getElementById('switch-to-login').addEventListener('click', () => {
+            closeModal(registerModal);
+            openModal(loginModal);
+        });
+
+        // Handle Login Form Submission
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+
+            // Validasi input
+            if (!email || !password) {
+                showLoginError('Email dan password harus diisi');
+                return;
+            }
+
+            if (!validateEmail(email)) {
+                showLoginError('Format email tidak valid');
+                return;
+            }
+
+            // Check against stored users
+            const user = users.find(u => u.email === email);
+            
+            if (user && user.password === password) {
+                // Login berhasil
+                showLoginSuccess('Login berhasil! Mengarahkan Anda...');
+                isLoggedIn = true;
+                updateNavbarUI();
+                setTimeout(() => {
+                    closeModal(loginModal);
+                }, 1500);
+            } else {
+                showLoginError('Email atau password salah');
+            }
+        });
+
+        // Handle Register Form Submission
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('register-email').value.trim();
+            const password = document.getElementById('register-password').value.trim();
+            const confirmPassword = document.getElementById('register-confirm-password').value.trim();
+
+            // Validasi input
+            if (!email || !password || !confirmPassword) {
+                showRegisterError('Semua field harus diisi');
+                return;
+            }
+
+            if (!validateEmail(email)) {
+                showRegisterError('Format email tidak valid');
+                return;
+            }
+
+            if (password.length < 6) {
+                showRegisterError('Password minimal 6 karakter');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showRegisterError('Konfirmasi password tidak cocok');
+                return;
+            }
+
+            // Check if email already registered
+            if (users.some(user => user.email === email)) {
+                showRegisterError('Email sudah terdaftar');
+                return;
+            }
+
+            // Simpan user baru
+            users.push({email, password});
+            localStorage.setItem('users', JSON.stringify(users));
+
+            showRegisterSuccess('Pendaftaran berhasil! Anda dapat login sekarang.');
+            
+            setTimeout(() => {
+                closeModal(registerModal);
+                openModal(loginModal);
+            }, 1500);
+        });
+
+        // Fungsi helper untuk menampilkan pesan error/success
+        function showLoginError(message) {
+            loginMessage.textContent = message;
+            loginMessage.className = 'mt-4 p-3 rounded-md text-sm bg-red-100 text-red-700';
+            loginMessage.classList.remove('hidden');
+        }
+
+        function showLoginSuccess(message) {
+            loginMessage.textContent = message;
+            loginMessage.className = 'mt-4 p-3 rounded-md text-sm bg-green-100 text-green-700';
+            loginMessage.classList.remove('hidden');
+        }
+
+        function showRegisterError(message) {
+            registerMessage.textContent = message;
+            registerMessage.className = 'mt-4 p-3 rounded-md text-sm bg-red-100 text-red-700';
+            registerMessage.classList.remove('hidden');
+        }
+
+        function showRegisterSuccess(message) {
+            registerMessage.textContent = message;
+            registerMessage.className = 'mt-4 p-3 rounded-md text-sm bg-green-100 text-green-700';
+            registerMessage.classList.remove('hidden');
+        }
+
+        // Handle Logout
+        logoutButtonDesktop.addEventListener('click', function(e) {
+            e.preventDefault();
+            isLoggedIn = false;
+            updateNavbarUI();
+            userDropdown.classList.add('hidden'); // Tutup dropdown setelah logout
+            alert('Anda telah berhasil logout.');
+        });
+
+        logoutButtonMobile.addEventListener('click', function(e) {
+            e.preventDefault();
+            isLoggedIn = false;
+            updateNavbarUI();
+            mobileMenu.classList.add('hidden'); // Tutup menu mobile setelah logout
+            alert('Anda telah berhasil logout.');
+        });
+
+        // Simple job search function
+        function searchJobs() {
+            const keyword = document.querySelector('.search-input').value;
+            if (keyword.trim() === '') {
+                alert('Silakan masukkan kata kunci pencarian');
+                return;
+            }
+            alert(`Fungsi pencarian untuk "${keyword}" belum diimplementasikan sepenuhnya. Ini akan mencari lowongan di database.`);
+        }
+        
+        // Job Application Functionality
+        document.querySelectorAll('.apply-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                if (!isLoggedIn) {
+                    alert('Anda harus login untuk melamar pekerjaan.');
+                    openModal(loginModal);
+                    return;
+                }
+
+                const jobCard = this.closest('.job-card');
+                const title = jobCard.querySelector('h3').textContent;
+                const company = jobCard.querySelector('p').textContent;
+                const description = jobCard.querySelector('p.text-gray-700').textContent;
+                const salary = jobCard.querySelector('span.text-blue-500').textContent;
+                
+                const modalContent = `
+                    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" id="application-modal-overlay">
+                        <div class="bg-white rounded-lg p-6 max-w-2xl w-full max-h-screen overflow-y-auto">
+                            <div class="flex justify-between items-start mb-4">
+                                <h3 class="text-2xl font-bold">${title}</h3>
+                                <button class="close-modal text-gray-500 hover:text-gray-700" data-modal="application-modal-overlay">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="mb-4">
+                                <p class="text-gray-600">${company}</p>
+                                <p class="text-blue-500 font-medium mt-2">${salary}</p>
+                            </div>
+                            <div class="mb-6">
+                                <h4 class="font-semibold mb-2">Deskripsi Pekerjaan</h4>
+                                <p class="text-gray-700">${description}</p>
+                                <div class="mt-4">
+                                    <h4 class="font-semibold mb-2">Tugas Utama:</h4>
+                                    <ul class="list-disc pl-5 space-y-2 text-gray-700">
+                                        <li>Membangun dan mengoptimalkan antarmuka pengguna</li>
+                                        <li>Berpartisipasi dalam code reviews dan proses pengembangan tim</li>
+                                        <li>Mengimplementasikan solusi teknis yang scalable dan maintainable</li>
+                                        <li>Berinteraksi dengan designer dan backend engineers</li>
+                                    </ul>
+                                </div>
+                                <div class="mt-4">
+                                    <h4 class="font-semibold mb-2">Tugas dan Tanggung Jawab:</h4>
+                                    <ul class="list-disc pl-5 space-y-1 text-gray-700">
+                                        ${title.includes('Supply Chain Manager') ? `
+                                            <li>Merencanakan dan mengelola seluruh rantai pasok perusahaan</li>
+                                            <li>Mengoptimalkan biaya logistik dan distribusi</li>
+                                            <li>Membangun hubungan dengan supplier dan mitra logistik</li>
+                                            <li>Memastikan ketersediaan stok barang sesuai kebutuhan produksi</li>
+                                        ` : `
+                                            <li>Mengembangkan dan memelihara aplikasi web menggunakan React.js</li>
+                                            <li>Berkolaborasi dengan tim desain dan backend</li>
+                                            <li>Melakukan pengujian dan debugging</li>
+                                            <li>Meningkatkan performa aplikasi</li>
+                                        `}
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="mb-6">
+                                <h4 class="font-semibold mb-2">Persyaratan</h4>
+                                <ul class="list-disc pl-5 text-gray-700">
+                                    ${title.includes('Supply Chain Manager') ? `
+                                        <li>Pengalaman minimal 5 tahun di bidang supply chain/logistik</li>
+                                        <li>Memiliki sertifikat profesional di bidang supply chain</li> 
+                                        <li>Menguasai software manajemen rantai pasok (SAP, Oracle dll)</li>
+                                        <li>Memiliki kemampuan analisis data dan problem solving yang kuat</li>
+                                        <li>Bersedia melakukan perjalanan bisnis</li>
+                                    ` : `
+                                        <li>Pengalaman minimal 2 tahun di bidang terkait</li>
+                                        <li>Menguasai teknologi terkait</li>
+                                        <li>Memiliki kemampuan komunikasi yang baik</li>
+                                        <li>Bersedia bekerja dalam tim</li>
+                                    `}
+                                </ul>
+                            </div>
+                            <div class="mb-6">
+                                <h4 class="font-semibold mb-2">Formulir Lamaran</h4>
+                                <form id="application-form" class="space-y-4" novalidate>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap*</label>
+                                            <input type="text" required class="w-full px-4 py-2 border rounded-md">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Email*</label>
+                                            <input type="email" required class="w-full px-4 py-2 border rounded-md">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Nomor Telepon*</label>
+                                        <input type="tel" required class="w-full px-4 py-2 border rounded-md">
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Domisili*</label>
+                                            <input type="text" required class="w-full px-4 py-2 border rounded-md">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Gaji Yang Diharapkan</label>
+                                            <input type="text" class="w-full px-4 py-2 border rounded-md">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">CV/Dokumen Pendukung*</label>
+                                        <input type="file" required class="w-full">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Portfolio/Link Projek (Jika Ada)</label>
+                                        <input type="url" class="w-full px-4 py-2 border rounded-md">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Surat Lamaran/Cover Letter</label>
+                                        <textarea class="w-full px-4 py-2 border rounded-md" rows="4"></textarea>
+                                    </div>
+                                    <button type="submit" class="bg-blue-500 text-white px-6 py-2 rounded-md hover:bg-blue-600 transition duration-300">Kirim Lamaran</button>
+                                <div id="form-message" class="hidden mt-4 p-4 rounded-md border border-green-300 bg-green-50">
+                                    <div class="flex">
+                                        <div class="flex-shrink-0">
+                                            <svg class="h-5 w-5 text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                                            </svg>
+                                        </div>
+                                        <div class="ml-3">
+                                            <p class="text-sm font-medium text-green-800"></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.insertAdjacentHTML('beforeend', modalContent);
+                openModal(document.getElementById('application-modal-overlay'));
+
+                // Re-attach close event listener for the new modal
+                document.querySelector('#application-modal-overlay .close-modal').addEventListener('click', function() {
+                    closeModal(document.getElementById('application-modal-overlay'));
+                });
+            });
+        });
+        
+        // Company Details Modal
+        document.querySelectorAll('.view-company').forEach(button => {
+            button.addEventListener('click', function() {
+                const companyName = this.getAttribute('data-company');
+                const modalContent = `
+                    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" id="company-modal-overlay">
+                        <div class="bg-white rounded-lg p-6 max-w-2xl w-full max-h-screen overflow-y-auto">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="flex items-center">
+                                    <img src="${this.closest('.company-card').querySelector('img').src}" class="h-16 w-16 rounded-full mr-4">
+                                    <div>
+                                        <h3 class="text-2xl font-bold">${companyName}</h3>
+                                        <p class="text-gray-600">${this.closest('.company-card').querySelector('p.text-gray-500').textContent}</p>
+                                    </div>
+                                </div>
+                                <button class="close-modal text-gray-500 hover:text-gray-700" data-modal="company-modal-overlay">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="mb-6">
+                                <h4 class="font-semibold mb-2">Tentang Perusahaan</h4>
+                                <p class="text-gray-700">${companyName} adalah perusahaan terkemuka di bidang teknologi dengan fokus pada pengembangan solusi inovatif. Didirikan pada tahun 2010, kami telah berkembang menjadi tim lebih dari 500 karyawan dengan kantor di 5 negara.</p>
+                            </div>
+                            <div class="mb-6">
+                                <h4 class="font-semibold mb-2">Lowongan Tersedia</h4>
+                                <div class="space-y-3">
+                                    <div class="border-b pb-3">
+                                        <h5 class="font-medium">Frontend Developer</h5>
+                                        <p class="text-gray-600 text-sm">Jakarta • Full-time</p>
+                                        <p class="text-blue-500 text-sm mt-1">Rp12-18jt/bulan</p>
+                                    </div>
+                                    <div class="border-b pb-3">
+                                        <h5 class="font-medium">Backend Engineer</h5>
+                                        <p class="text-gray-600 text-sm">Bandung • Contract</p>
+                                        <p class="text-blue-500 text-sm mt-1">Rp15-22jt/bulan</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="bg-blue-500 text-white px-6 py-2 rounded-md hover:bg-blue-600 transition duration-300">Lihat Semua Lowongan</button>
+                            <div class="mt-6 border-t pt-4">
+                                <h4 class="font-semibold mb-3">Ulasan Karyawan</h4>
+                                <div class="space-y-4">
+                                    <div>
+                                        <div class="flex items-center mb-1">
+                                            <span class="text-yellow-400">★ ★ ★ ★ ★</span>
+                                            <span class="ml-2 text-sm text-gray-600">Budi Santoso - 3 bulan bekerja</span>
+                                        </div>
+                                        <p class="text-gray-700 text-sm">"Lingkungan kerja yang mendukung dan tim yang solid. Manajemen sangat memperhatikan pengembangan karyawan."</p>
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center mb-1">
+                                            <span class="text-yellow-400">★ ★ ★ ★ ☆</span>
+                                            <span class="ml-2 text-sm text-gray-600">Anita Wulandari - 1 tahun bekerja</span>
+                                        </div>
+                                        <p class="text-gray-700 text-sm">"Proyek-proyek menarik dengan teknologi terkini. Benefit karyawan cukup kompetitif."</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.insertAdjacentHTML('beforeend', modalContent);
+                openModal(document.getElementById('company-modal-overlay'));
+
+                // Re-attach close event listener for the new modal
+                document.querySelector('#company-modal-overlay .close-modal').addEventListener('click', function() {
+                    closeModal(document.getElementById('company-modal-overlay'));
+                });
+            });
+        });
+
+        // Form submission handler for application form
+        document.addEventListener('submit', function(e) {
+            if (e.target.id === 'application-form') {
+                e.preventDefault();
+                const form = e.target;
+                const message = form.querySelector('#form-message');
+                
+                // Validate all required fields
+                let isValid = true;
+                const requiredFields = form.querySelectorAll('[required]');
+                
+                requiredFields.forEach(field => {
+                    if (!field.value) {
+                        field.classList.add('border-red-500');
+                        isValid = false;
+                    } else {
+                        field.classList.remove('border-red-500');
+                    }
+                });
+
+                // Additional validation for Supply Chain Manager position
+                const titleElement = document.querySelector('#application-modal-overlay h3.text-2xl');
+                const title = titleElement ? titleElement.textContent : '';
+
+                if (title.includes('Supply Chain Manager')) {
+                    const salaryField = form.querySelector('input[type="text"][placeholder="Gaji Yang Diharapkan"]');
+                    if (!salaryField.value) {
+                        salaryField.classList.add('border-red-500');
+                        isValid = false;
+                        alert('Untuk posisi ini, harap masukkan gaji yang diharapkan');
+                        return;
+                    }
+                }
+
+                if (!isValid) {
+                    message.textContent = 'Harap isi semua field yang wajib diisi (ditandai *)';
+                    message.className = 'mt-4 p-4 rounded-md border border-red-300 bg-red-50 text-red-800';
+                    message.classList.remove('hidden');
+                    return;
+                }
+                
+                // Show success message
+                message.textContent = 'Lamaran Anda berhasil dikirim! Kami akan menghubungi Anda segera.';
+                message.className = 'mt-4 p-4 rounded-md border border-green-300 bg-green-50 text-green-800';
+                message.classList.remove('hidden');
+                
+                // Reset form after 3 seconds
+                setTimeout(() => {
+                    form.reset();
+                    message.classList.add('hidden');
+                    closeModal(document.getElementById('application-modal-overlay'));
+                }, 3000);
+            }
+        });
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
